@@ -1,0 +1,2445 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizMaster Pro | 6+ Kategoriya</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #667eea 0%, #764ba2 50%, #ff6b6b 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 20s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(-100px) translateX(100px); }
+            50% { transform: translateY(-200px) translateX(0); }
+            75% { transform: translateY(-100px) translateX(-100px); }
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            box-shadow: 0 50px 100px rgba(0, 0, 0, 0.3), 
+                        0 0 0 2px rgba(255, 255, 255, 0.1) inset;
+            overflow: hidden;
+            position: relative;
+            z-index: 10;
+            animation: containerAppear 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes containerAppear {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) rotate(-5deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0);
+            }
+        }
+
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 50px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 60%);
+            animation: rotate 30s linear infinite;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 30px;
+            background: inherit;
+            filter: blur(20px);
+            opacity: 0.5;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .header h1 {
+            font-size: 4em;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 2;
+            text-shadow: 5px 5px 15px rgba(0,0,0,0.3);
+            letter-spacing: 3px;
+            font-weight: 800;
+            background: linear-gradient(45deg, #fff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: titleGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(255,255,255,0.5)); }
+            50% { filter: drop-shadow(0 0 40px rgba(255,255,255,0.8)); }
+        }
+
+        .header p {
+            font-size: 1.3em;
+            opacity: 0.95;
+            position: relative;
+            z-index: 2;
+            font-weight: 300;
+        }
+
+        /* Content */
+        .content {
+            padding: 50px;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+            transform: translateX(0);
+            transition: all 0.3s ease;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 18px 25px;
+            border: 3px solid #e0e0e0;
+            border-radius: 20px;
+            font-size: 1.1em;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            background: white;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 6px rgba(102, 126, 234, 0.2),
+                        0 10px 30px rgba(0,0,0,0.1);
+            transform: scale(1.02);
+        }
+
+        .form-group.focused label {
+            transform: translateY(-30px) scale(0.9);
+            color: #667eea;
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 18px 35px;
+            border-radius: 20px;
+            font-size: 1.2em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 400px;
+            height: 400px;
+        }
+
+        .btn:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(0) scale(1);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 3px solid #667eea;
+            color: #667eea;
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Categories Grid */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .category-card {
+            background: white;
+            border-radius: 30px;
+            padding: 35px 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border: 2px solid transparent;
+        }
+
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            opacity: 0;
+            transition: opacity 0.4s;
+            z-index: 1;
+        }
+
+        .category-card:hover::before {
+            opacity: 0.1;
+        }
+
+        .category-card:hover {
+            transform: translateY(-20px) scale(1.05);
+            border-color: #667eea;
+            box-shadow: 0 30px 60px rgba(102, 126, 234, 0.4);
+        }
+
+        .category-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 2;
+            transition: transform 0.4s;
+        }
+
+        .category-card:hover .category-icon {
+            transform: scale(1.2) rotate(10deg);
+        }
+
+        .category-title {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .category-count {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 1.2em;
+            position: relative;
+            z-index: 2;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Quiz Header */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px 30px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quiz-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(102,126,234,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        .category-badge {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.3em;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 10px 20px rgba(102,126,234,0.3);
+        }
+
+        .progress-info {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .question-counter {
+            background: white;
+            color: #667eea;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.2em;
+            border: 2px solid #667eea;
+        }
+
+        .score-badge {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.3em;
+            box-shadow: 0 10px 20px rgba(102,126,234,0.3);
+        }
+
+        /* Question */
+        .question-text {
+            font-size: 2em;
+            color: #333;
+            margin: 30px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 30px;
+            border-left: 8px solid #667eea;
+            line-height: 1.5;
+            font-weight: 600;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        /* Options */
+        .options-grid {
+            display: grid;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .option-item {
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 20px;
+            padding: 20px 30px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            font-size: 1.2em;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-item::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(102,126,234,0.1);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .option-item:hover::before {
+            width: 500px;
+            height: 500px;
+        }
+
+        .option-item:hover:not(.disabled) {
+            border-color: #667eea;
+            transform: translateX(15px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(102,126,234,0.2);
+        }
+
+        .option-item.selected {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-color: #667eea;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .option-item.correct {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border-color: #28a745;
+            color: white;
+            animation: correctPulse 1s;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1) rotate(2deg); }
+        }
+
+        .option-item.wrong {
+            background: linear-gradient(45deg, #dc3545, #ff6b6b);
+            border-color: #dc3545;
+            color: white;
+            animation: wrongShake 0.5s;
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .option-prefix {
+            width: 45px;
+            height: 45px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.3em;
+            transition: all 0.3s;
+        }
+
+        .option-item:hover .option-prefix {
+            transform: rotate(360deg);
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Feedback */
+        .feedback-message {
+            padding: 25px;
+            border-radius: 20px;
+            margin: 20px 0;
+            font-size: 1.3em;
+            font-weight: 600;
+            text-align: center;
+            animation: slideInUp 0.6s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feedback-correct {
+            background: linear-gradient(45deg, #d4edda, #c3e6cb);
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+
+        .feedback-wrong {
+            background: linear-gradient(45deg, #f8d7da, #f5c6cb);
+            color: #721c24;
+            border: 2px solid #dc3545;
+        }
+
+        /* Result */
+        .result-container {
+            text-align: center;
+            padding: 50px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 40px;
+            animation: resultAppear 1s;
+        }
+
+        @keyframes resultAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.8) rotate(-5deg);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) rotate(0);
+            }
+        }
+
+        .result-title {
+            font-size: 3em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 800;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .result-score {
+            font-size: 7em;
+            font-weight: 800;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 30px 0;
+            animation: scoreBounce 2s infinite;
+        }
+
+        @keyframes scoreBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-30px); }
+        }
+
+        .result-percentage {
+            font-size: 2.5em;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .result-message {
+            font-size: 1.8em;
+            color: #333;
+            margin: 30px 0;
+            padding: 30px;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        /* User Profile */
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 25px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .user-profile::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(102,126,234,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5em;
+            font-weight: 700;
+            border: 4px solid white;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 2;
+            animation: avatarPulse 2s infinite;
+        }
+
+        @keyframes avatarPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .user-details {
+            flex: 1;
+            position: relative;
+            z-index: 2;
+        }
+
+        .user-name {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .user-email {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .logout-btn {
+            background: none;
+            border: 2px solid #667eea;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 1.1em;
+            padding: 12px 25px;
+            border-radius: 50px;
+            transition: all 0.3s;
+            position: relative;
+            z-index: 2;
+        }
+
+        .logout-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        /* Alert */
+        .alert {
+            padding: 20px 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            animation: slideInLeft 0.5s;
+            font-weight: 500;
+            font-size: 1.1em;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .alert-success {
+            background: linear-gradient(45deg, #d4edda, #c3e6cb);
+            color: #155724;
+            border-left: 6px solid #28a745;
+        }
+
+        .alert-error {
+            background: linear-gradient(45deg, #f8d7da, #f5c6cb);
+            color: #721c24;
+            border-left: 6px solid #dc3545;
+        }
+
+        .alert-info {
+            background: linear-gradient(45deg, #cce5ff, #b8daff);
+            color: #004085;
+            border-left: 6px solid #0066cc;
+        }
+
+        /* Search Bar */
+        .search-container {
+            margin: 30px 0;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 18px 25px 18px 60px;
+            border: 3px solid #e0e0e0;
+            border-radius: 50px;
+            font-size: 1.1em;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 6px rgba(102,126,234,0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 1.3em;
+        }
+
+        /* Loading Spinner */
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 50px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Tooltip */
+        [data-tooltip] {
+            position: relative;
+            cursor: help;
+        }
+
+        [data-tooltip]:before {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 15px;
+            background: #333;
+            color: white;
+            border-radius: 10px;
+            font-size: 0.9em;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        [data-tooltip]:hover:before {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(-10px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5em;
+            }
+            
+            .content {
+                padding: 30px;
+            }
+            
+            .categories-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .quiz-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .progress-info {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .question-text {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Particles Background -->
+    <div class="particles" id="particles"></div>
+
+    <div class="container" id="app"></div>
+
+    <script>
+        const app = document.getElementById('app');
+
+        // Particles yaratish
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.width = Math.random() * 10 + 5 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = Math.random() * 20 + 20 + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Ma'lumotlar
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+        let currentView = 'register';
+        let selectedCategory = null;
+        let alertMessage = null;
+        let alertType = null;
+        let searchQuery = '';
+        let isLoading = false;
+
+        // 8 xil kategoriya
+        const categories = [
+            {
+                id: 1,
+                name: "Tarix",
+                icon: "🏛️",
+                description: "Jahon va O'zbekiston tarixi",
+                color: "#ff6b6b",
+                questions: 15
+            },
+            {
+                id: 2,
+                name: "Geografiya",
+                icon: "🌍",
+                description: "Mamlakatlar va qit'alar",
+                color: "#4ecdc4",
+                questions: 15
+            },
+            {
+                id: 3,
+                name: "Fan",
+                icon: "🔬",
+                description: "Fizika, kimyo, biologiya",
+                color: "#45b7d1",
+                questions: 15
+            },
+            {
+                id: 4,
+                name: "Adabiyot",
+                icon: "📚",
+                description: "Kitoblar va yozuvchilar",
+                color: "#96ceb4",
+                questions: 15
+            },
+            {
+                id: 5,
+                name: "Sport",
+                icon: "⚽",
+                description: "Sport turlari va chempionlar",
+                color: "#ffd93d",
+                questions: 15
+            },
+            {
+                id: 6,
+                name: "San'at",
+                icon: "🎨",
+                description: "Rassomlik va musiqa",
+                color: "#ff9f68",
+                questions: 15
+            },
+            {
+                id: 7,
+                name: "Texnologiya",
+                icon: "💻",
+                description: "IT va innovatsiyalar",
+                color: "#a8e6cf",
+                questions: 15
+            },
+            {
+                id: 8,
+                name: "Tabiat",
+                icon: "🌿",
+                description: "Hayvonot va o'simlik dunyosi",
+                color: "#ff8b94",
+                questions: 15
+            }
+        ];
+
+        // Barcha savollar (8 kategoriya, 120 ta savol)
+        const questions = {
+            1: [ // Tarix - 15 ta
+                {
+                    question: "Amir Temur qachon tug'ilgan?",
+                    options: ["1336", "1340", "1328", "1350"],
+                    correct: 0,
+                    explanation: "Amir Temur 1336-yil 9-aprelda Kesh shahrida (hozirgi Shahrisabz) tug'ilgan."
+                },
+                {
+                    question: "Qaysi yilda Toshkent zilzilasi bo'lgan?",
+                    options: ["1966", "1970", "1960", "1956"],
+                    correct: 0,
+                    explanation: "Toshkentdagi kuchli zilzila 1966-yil 26-aprelda sodir bo'lgan."
+                },
+                {
+                    question: "Jaloliddin Manguberdi qaysi davlat hukmdori edi?",
+                    options: ["Xorazm", "Somoniy", "Temuriylar", "Shayboniylar"],
+                    correct: 0,
+                    explanation: "Jaloliddin Manguberdi Xorazmshohlar davlatining so'nggi hukmdori."
+                },
+                {
+                    question: "Birinchi jahon urushi qachon boshlangan?",
+                    options: ["1914", "1918", "1939", "1905"],
+                    correct: 0,
+                    explanation: "Birinchi jahon urushi 1914-yilda boshlanib, 1918-yilgacha davom etgan."
+                },
+                {
+                    question: "Buyuk Ipak yo'li qaysi asrlarda rivojlangan?",
+                    options: ["II asr", "V asr", "X asr", "XII asr"],
+                    correct: 0,
+                    explanation: "Buyuk Ipak yo'li miloddan avvalgi II asrda rivojlana boshlagan."
+                },
+                {
+                    question: "Mirzo Ulug'bek kim edi?",
+                    options: ["Astronom", "Shoir", "Sarkarda", "Rassom"],
+                    correct: 0,
+                    explanation: "Mirzo Ulug'bek buyuk astronom va matematik olim edi."
+                },
+                {
+                    question: "Qadimgi Xiva qaysi davlatning poytaxti bo'lgan?",
+                    options: ["Xorazm", "So'g'diyona", "Baqtriya", "Parfiya"],
+                    correct: 0,
+                    explanation: "Xiva Xorazm davlatining qadimgi poytaxti."
+                },
+                {
+                    question: "Alisher Navoiy qachon vafot etgan?",
+                    options: ["1501", "1492", "1485", "1510"],
+                    correct: 0,
+                    explanation: "Alisher Navoiy 1501-yil 3-yanvarda Hirotda vafot etgan."
+                },
+                {
+                    question: "Sohibqiron unvoni kimga berilgan?",
+                    options: ["Amir Temur", "Bobur", "Jaloliddin", "Ismoil Somoniy"],
+                    correct: 0,
+                    explanation: "Sohibqiron unvoni Amir Temurga berilgan."
+                },
+                {
+                    question: "Samarqanddagi Registon maydoni necha madrasadan iborat?",
+                    options: ["3", "2", "4", "5"],
+                    correct: 0,
+                    explanation: "Registon 3 madrasadan iborat: Ulug'bek, Sherdor va Tilla-Qori."
+                },
+                {
+                    question: "Boburiylar sulolasi Hindistonda necha yil hukmronlik qilgan?",
+                    options: ["300 yil", "200 yil", "400 yil", "150 yil"],
+                    correct: 0,
+                    explanation: "Boburiylar 1526-1857 yillarda 331 yil hukmronlik qilgan."
+                },
+                {
+                    question: "Buyuk Xitoy devori qachon qurila boshlagan?",
+                    options: ["Mil.avv. III asr", "Milodiy I asr", "X asr", "XIII asr"],
+                    correct: 0,
+                    explanation: "Buyuk Xitoy devori miloddan avvalgi III asrda qurila boshlagan."
+                },
+                {
+                    question: "Rim imperiyasi qachon parchalandi?",
+                    options: ["395 yil", "476 yil", "330 yil", "410 yil"],
+                    correct: 0,
+                    explanation: "Rim imperiyasi 395-yilda Sharqiy va G'arbiy qismlarga bo'lingan."
+                },
+                {
+                    question: "Qadimgi Misr fir'avnlari davri qachon tugagan?",
+                    options: ["Mil.avv. 31 yil", "Milodiy 100 yil", "Mil.avv. 1000 yil", "Milodiy 500 yil"],
+                    correct: 0,
+                    explanation: "So'nggi fir'avn miloddan avvalgi 31-yilda vafot etgan."
+                },
+                {
+                    question: "O'zbekiston mustaqillikka qachon erishgan?",
+                    options: ["1991", "1990", "1992", "1989"],
+                    correct: 0,
+                    explanation: "O'zbekiston 1991-yil 1-sentyabrda mustaqillikka erishgan."
+                }
+            ],
+            2: [ // Geografiya - 15 ta
+                {
+                    question: "Dunyodagi eng katta okean qaysi?",
+                    options: ["Tinch okeani", "Atlantika", "Hind okeani", "Shimoliy Muz"],
+                    correct: 0,
+                    explanation: "Tinch okeani eng katta va eng chuqur okeandir."
+                },
+                {
+                    question: "O'zbekistonning eng baland nuqtasi?",
+                    options: ["Xazrat Sulton", "Bobotog'", "Nurota", "Qizilqum"],
+                    correct: 0,
+                    explanation: "Xazrat Sulton cho'qqisi 4643 metr balandlikda."
+                },
+                {
+                    question: "Eng uzun daryo qaysi?",
+                    options: ["Nil", "Amazonka", "Missisipi", "Yangtsi"],
+                    correct: 0,
+                    explanation: "Nil daryosi 6650 km uzunlikka ega."
+                },
+                {
+                    question: "Qaysi mamlakat 'Quyosh chiqishi mamlakati' deb ataladi?",
+                    options: ["Yaponiya", "Xitoy", "Koreya", "Vyetnam"],
+                    correct: 0,
+                    explanation: "Yaponiyani 'Quyosh chiqishi mamlakati' deb atashadi."
+                },
+                {
+                    question: "Orol dengizi qayerda joylashgan?",
+                    options: ["O'zbekiston", "Qozog'iston", "Turkmaniston", "Tojikiston"],
+                    correct: 0,
+                    explanation: "Orol dengizi O'zbekiston va Qozog'iston hududida joylashgan."
+                },
+                {
+                    question: "Eng katta qit'a qaysi?",
+                    options: ["Osiyo", "Afrika", "Shimoliy Amerika", "Antarktida"],
+                    correct: 0,
+                    explanation: "Osiyo 44.5 million km² maydon bilan eng katta qit'a."
+                },
+                {
+                    question: "Farg'ona vodiysi nechta davlat hududida joylashgan?",
+                    options: ["3", "2", "4", "5"],
+                    correct: 0,
+                    explanation: "Farg'ona vodiysi O'zbekiston, Qirg'iziston va Tojikiston hududida."
+                },
+                {
+                    question: "Baykal ko'li qayerda joylashgan?",
+                    options: ["Rossiya", "AQSH", "Kanada", "Mongoliya"],
+                    correct: 0,
+                    explanation: "Baykal - dunyodagi eng chuqur ko'l (1642 m)."
+                },
+                {
+                    question: "Eng kichik qit'a?",
+                    options: ["Avstraliya", "Antarktida", "Yevropa", "Janubiy Amerika"],
+                    correct: 0,
+                    explanation: "Avstraliya 7.7 million km² bilan eng kichik qit'a."
+                },
+                {
+                    question: "Qizilqum cho'li qayerda joylashgan?",
+                    options: ["O'zbekiston", "Qozog'iston", "Turkmaniston", "Barchasi"],
+                    correct: 3,
+                    explanation: "Qizilqum O'zbekiston, Qozog'iston va Turkmaniston hududida."
+                },
+                {
+                    question: "Dunyodagi eng baland cho'qqi?",
+                    options: ["Everest", "Kilimanjaro", "Elbrus", "Mont Blanc"],
+                    correct: 0,
+                    explanation: "Everest 8848 metr balandlikda."
+                },
+                {
+                    question: "Eng katta cho'l?",
+                    options: ["Saxara", "Gobi", "Kalahari", "Arabiston"],
+                    correct: 0,
+                    explanation: "Saxara 9.2 million km² maydonga ega."
+                },
+                {
+                    question: "Kaspiy dengizi qayerda joylashgan?",
+                    options: ["Osiyo", "Yevropa", "Afrika", "Amerika"],
+                    correct: 0,
+                    explanation: "Kaspiy Osiyo va Yevropa oralig'ida."
+                },
+                {
+                    question: "Eng katta orol?",
+                    options: ["Grenlandiya", "Madagaskar", "Borneo", "Yangi Gvineya"],
+                    correct: 0,
+                    explanation: "Grenlandiya 2.1 million km² maydonga ega."
+                },
+                {
+                    question: "Sirdaryo qayerga quyiladi?",
+                    options: ["Orol dengizi", "Kaspiy", "Qora dengiz", "O'rta dengiz"],
+                    correct: 0,
+                    explanation: "Sirdaryo Orol dengiziga quyiladi."
+                }
+            ],
+            3: [ // Fan - 15 ta
+                {
+                    question: "Suvning qaynash harorati qanday?",
+                    options: ["100°C", "90°C", "110°C", "120°C"],
+                    correct: 0,
+                    explanation: "Suv 100°C da qaynaydi."
+                },
+                {
+                    question: "Inson tanasidagi eng katta organ qaysi?",
+                    options: ["Teri", "Jigar", "Yurak", "Miya"],
+                    correct: 0,
+                    explanation: "Teri eng katta organ."
+                },
+                {
+                    question: "Kislorodning kimyoviy belgisi?",
+                    options: ["O", "K", "O2", "H2O"],
+                    correct: 0,
+                    explanation: "Kislorod O harfi bilan belgilanadi."
+                },
+                {
+                    question: "Yerning tabiiy yo'ldoshi?",
+                    options: ["Oy", "Mars", "Venera", "Quyosh"],
+                    correct: 0,
+                    explanation: "Oy Yerning yagona tabiiy yo'ldoshi."
+                },
+                {
+                    question: "Eng yengil gaz qaysi?",
+                    options: ["Vodorod", "Geliy", "Kislorod", "Azot"],
+                    correct: 0,
+                    explanation: "Vodorod eng yengil gaz."
+                },
+                {
+                    question: "DNK ning to'liq shakli?",
+                    options: ["Dezoksiribonuklein kislota", "Ribonuklein kislota", "Dizoksiriboza", "Nuklein"],
+                    correct: 0,
+                    explanation: "DNK - Dezoksiribonuklein kislota."
+                },
+                {
+                    question: "Fotosintez jarayonida qanday gaz ajraladi?",
+                    options: ["Kislorod", "Karbonat angidrid", "Azot", "Vodorod"],
+                    correct: 0,
+                    explanation: "Fotosintezda kislorod ajraladi."
+                },
+                {
+                    question: "Neytronning zaryadi qanday?",
+                    options: ["Neytral", "Musbat", "Manfiy", "O'zgaruvchan"],
+                    correct: 0,
+                    explanation: "Neytron neytral zaryadga ega."
+                },
+                {
+                    question: "Eng qattiq mineral?",
+                    options: ["Olmos", "Oltin", "Temir", "Kumush"],
+                    correct: 0,
+                    explanation: "Olmos eng qattiq mineral."
+                },
+                {
+                    question: "Inson yuragi kuniga necha litr qon haydaydi?",
+                    options: ["7500", "5000", "10000", "6000"],
+                    correct: 0,
+                    explanation: "Yurak kuniga 7500 litr qon haydaydi."
+                },
+                {
+                    question: "Qaysi sayyora 'Qizil sayyora' deb ataladi?",
+                    options: ["Mars", "Venera", "Yupiter", "Saturn"],
+                    correct: 0,
+                    explanation: "Mars tarkibidagi temir oksidi tufayli qizil ko'rinadi."
+                },
+                {
+                    question: "Inson miyasida nechta neyron bor?",
+                    options: ["100 milliard", "50 milliard", "200 milliard", "10 milliard"],
+                    correct: 0,
+                    explanation: "Inson miyasida taxminan 100 milliard neyron bor."
+                },
+                {
+                    question: "Yorug'lik tezligi sekundiga necha km?",
+                    options: ["300000 km/s", "150000 km/s", "400000 km/s", "200000 km/s"],
+                    correct: 0,
+                    explanation: "Yorug'lik tezligi 300,000 km/s."
+                },
+                {
+                    question: "Atom yadrosida nima bor?",
+                    options: ["Proton va neytron", "Faqat proton", "Faqat neytron", "Elektron"],
+                    correct: 0,
+                    explanation: "Yadroda proton va neytronlar bor."
+                },
+                {
+                    question: "Qaysi vitamin C ga boy?",
+                    options: ["Limon", "Olma", "Banan", "Uzum"],
+                    correct: 0,
+                    explanation: "Limon va boshqa sitruslar C vitaminiga boy."
+                }
+            ],
+            4: [ // Adabiyot - 15 ta
+                {
+                    question: "'Alpomish' dostoni qahramoni kim?",
+                    options: ["Alpomish", "Gorogli", "Rustam", "Tohir"],
+                    correct: 0,
+                    explanation: "Alpomish - o'zbek xalq qahramoni."
+                },
+                {
+                    question: "Alisher Navoiyning eng mashhur asari?",
+                    options: ["Xamsa", "Boburnoma", "Devoni lug'otit turk", "Qutadg'u bilig"],
+                    correct: 0,
+                    explanation: "'Xamsa' 5 dostondan iborat."
+                },
+                {
+                    question: "'O'tgan kunlar' romanining muallifi?",
+                    options: ["Abdulla Qodiriy", "Cho'lpon", "Oybek", "G'afur G'ulom"],
+                    correct: 0,
+                    explanation: "Abdulla Qodiriy birinchi o'zbek romanchisi."
+                },
+                {
+                    question: "Hamlet tragedyasi muallifi?",
+                    options: ["Shekspir", "Dante", "Gyote", "Pushkin"],
+                    correct: 0,
+                    explanation: "Shekspir - ingliz dramaturgi."
+                },
+                {
+                    question: "'Sariq devni minib' asari muallifi?",
+                    options: ["Xudoyberdi To'xtaboyev", "O'tkir Hoshimov", "Tohir Malik", "Said Ahmad"],
+                    correct: 0,
+                    explanation: "Xudoyberdi To'xtaboyev bolalar yozuvchisi."
+                },
+                {
+                    question: "Bobur qaysi asarning muallifi?",
+                    options: ["Boburnoma", "Xamsa", "Devon", "Masnaviy"],
+                    correct: 0,
+                    explanation: "Bobur o'z tarjimai holini yozgan."
+                },
+                {
+                    question: "'Kecha va kunduz' romani muallifi?",
+                    options: ["Cho'lpon", "Abdulla Qodiriy", "Oybek", "Hamid Olimjon"],
+                    correct: 0,
+                    explanation: "Cho'lpun - XX asr adibi."
+                },
+                {
+                    question: "Furqatning asl ismi?",
+                    options: ["Zokirjon", "Abdulqodir", "Muhammad", "Yusuf"],
+                    correct: 0,
+                    explanation: "Zokirjon Furqat - shoir."
+                },
+                {
+                    question: "'Mehrobdan chayon' asari muallifi?",
+                    options: ["Abdulla Qodiriy", "Cho'lpon", "Oybek", "G'afur G'ulom"],
+                    correct: 0,
+                    explanation: "Ikkinchi o'zbek romani."
+                },
+                {
+                    question: "Dante Aligyeri qaysi asarning muallifi?",
+                    options: ["Ilohiy komediya", "Dekameron", "Faust", "Don Kixot"],
+                    correct: 0,
+                    explanation: "Dante - italyan shoiri."
+                },
+                {
+                    question: "'Shum bola' muallifi?",
+                    options: ["G'afur G'ulom", "Oybek", "Hamid Olimjon", "Maqsud Shayxzoda"],
+                    correct: 0,
+                    explanation: "G'afur G'ulom - XX asr shoiri."
+                },
+                {
+                    question: "Pushkin qaysi asar muallifi?",
+                    options: ["Yevgeniy Onegin", "Anna Karenina", "Urush va tinchlik", "Oblomov"],
+                    correct: 0,
+                    explanation: "Pushkin - rus shoiri."
+                },
+                {
+                    question: "'Dunyoning ishlari' muallifi?",
+                    options: ["O'tkir Hoshimov", "Tohir Malik", "Said Ahmad", "Erkin A'zam"],
+                    correct: 0,
+                    explanation: "Zamonaviy o'bek romani."
+                },
+                {
+                    question: "'Alisher Navoiy' epopeyasi muallifi?",
+                    options: ["Oybek", "Maqsud Shayxzoda", "Uyg'un", "Komil Yashin"],
+                    correct: 0,
+                    explanation: "Oybek - xalq yozuvchisi."
+                },
+                {
+                    question: "'Odamiylik mulki' she'ri muallifi?",
+                    options: ["Erkin Vohidov", "Abdulla Oripov", "Rauf Parfi", "Muhammad Yusuf"],
+                    correct: 0,
+                    explanation: "Erkin Vohidov - xalq shoiri."
+                }
+            ],
+            5: [ // Sport - 15 ta
+                {
+                    question: "Futbol bo'yicha jahon chempionatida eng ko'p g'alaba qozongan jamoa?",
+                    options: ["Braziliya", "Germaniya", "Italiya", "Argentina"],
+                    correct: 0,
+                    explanation: "Braziliya 5 marta chempion."
+                },
+                {
+                    question: "O'zbekistonlik birinchi Olimpiada chempioni?",
+                    options: ["Mahmud Muhamedov", "Rustam Saidov", "Artur Taymazov", "Bahodir Jalolov"],
+                    correct: 0,
+                    explanation: "Mahmud Muhamedov 1996-yil chempion."
+                },
+                {
+                    question: "Tennis sport turida 'Grand Slam' nechta turnirdan iborat?",
+                    options: ["4", "3", "5", "6"],
+                    correct: 0,
+                    explanation: "4 ta: Australian Open, French Open, Wimbledon, US Open."
+                },
+                {
+                    question: "Basketbol maydonida bir jamoada necha o'yinchi?",
+                    options: ["5", "6", "7", "4"],
+                    correct: 0,
+                    explanation: "Basketbolda 5 o'yinchi."
+                },
+                {
+                    question: "Olimpiya o'yinlari necha yilda bir marta o'tkaziladi?",
+                    options: ["4", "2", "3", "5"],
+                    correct: 0,
+                    explanation: "Har 4 yilda."
+                },
+                {
+                    question: "Boksda eng og'ir vazn toifasi?",
+                    options: ["Super og'ir", "Og'ir", "Yarim og'ir", "O'rta"],
+                    correct: 0,
+                    explanation: "Super og'ir 91 kg dan yuqori."
+                },
+                {
+                    question: "Shaxmatda nechta dona bo'ladi?",
+                    options: ["32", "30", "34", "28"],
+                    correct: 0,
+                    explanation: "16 ta oq, 16 ta qora."
+                },
+                {
+                    question: "Marafon yugurish masofasi?",
+                    options: ["42 km 195 m", "40 km", "45 km", "50 km"],
+                    correct: 0,
+                    explanation: "42.195 km."
+                },
+                {
+                    question: "Voleybol seti necha ballgacha davom etadi?",
+                    options: ["25", "21", "15", "30"],
+                    correct: 0,
+                    explanation: "25 ball (farq 2 ball bo'lishi kerak)."
+                },
+                {
+                    question: "Kurash sport turi qaysi mamlakatda paydo bo'lgan?",
+                    options: ["O'zbekiston", "Yaponiya", "Xitoy", "Rossiya"],
+                    correct: 0,
+                    explanation: "O'zbek milliy sporti."
+                },
+                {
+                    question: "FIFA necha yilda tashkil topgan?",
+                    options: ["1904", "1895", "1910", "1920"],
+                    correct: 0,
+                    explanation: "FIFA 1904-yilda tashkil topgan."
+                },
+                {
+                    question: "Oliy ligada nechta jamoa bor?",
+                    options: ["14", "12", "16", "18"],
+                    correct: 0,
+                    explanation: "O'zbekiston chempionatida 14 ta jamoa."
+                },
+                {
+                    question: "Jahon chempionatida qatnashish uchun nechta jamoa saralanadi?",
+                    options: ["32", "24", "48", "16"],
+                    correct: 0,
+                    explanation: "2026-yildan 48 ta jamoa."
+                },
+                {
+                    question: "O'zbekiston terma jamoasining eng yaxshi natijasi?",
+                    options: ["4-o'rin", "3-o'rin", "2-o'rin", "1-o'rin"],
+                    correct: 0,
+                    explanation: "Osiyo kubogida 4-o'rin."
+                },
+                {
+                    question: "Boks bo'yicha Olimpiada chempioni?",
+                    options: ["Bahodir Jalolov", "Rustam Saidov", "Mahmud Muhamedov", "Artur Taymazov"],
+                    correct: 0,
+                    explanation: "Bahodir Jalolov 2020-yil chempion."
+                }
+            ],
+            6: [ // San'at - 15 ta
+                {
+                    question: "Mona Lisa surati muallifi?",
+                    options: ["Leonardo da Vinchi", "Mikelanjelo", "Rafael", "Van Gog"],
+                    correct: 0,
+                    explanation: "Leonardo da Vinchi - Uyg'onish davri rassomi."
+                },
+                {
+                    question: "O'zbekiston Davlat konservatoriyasi qayerda joylashgan?",
+                    options: ["Toshkent", "Samarqand", "Buxoro", "Farg'ona"],
+                    correct: 0,
+                    explanation: "1936-yilda tashkil topgan."
+                },
+                {
+                    question: "BalleTning vatani qaysi mamlakat?",
+                    options: ["Italiya", "Fransiya", "Rossiya", "Angliya"],
+                    correct: 0,
+                    explanation: "XV asrda Italiyada paydo bo'lgan."
+                },
+                {
+                    question: "'Lazgi' raqsi qaysi xalqning raqsi?",
+                    options: ["O'zbek", "Tojik", "Uyg'ur", "Qoraqalpoq"],
+                    correct: 0,
+                    explanation: "Xorazm raqsi."
+                },
+                {
+                    question: "Mohir Haydarov kim?",
+                    options: ["Rassom", "Bastakor", "Aktyor", "Shoir"],
+                    correct: 0,
+                    explanation: "O'zbekiston xalq rassomi."
+                },
+                {
+                    question: "Rubob qaysi cholg'u asbobi turiga kiradi?",
+                    options: ["Torli", "Urma", "Nafasli", "Klavishli"],
+                    correct: 0,
+                    explanation: "Torli-chertma asbob."
+                },
+                {
+                    question: "Tamara Xonim kim?",
+                    options: ["Raqqosa", "Qo'shiqchi", "Aktrissa", "Rassom"],
+                    correct: 0,
+                    explanation: "Birinchi o'zbek balerinas."
+                },
+                {
+                    question: "O'zbekiston Badiiy akademiyasi qachon tashkil etilgan?",
+                    options: ["1997", "1991", "2000", "1995"],
+                    correct: 0,
+                    explanation: "1997-yil 23-yanvar."
+                },
+                {
+                    question: "Komil Yashin teatrining nomi?",
+                    options: ["Musiqali teatr", "Drama teatri", "Opera teatri", "Yosh tomoshabin"],
+                    correct: 0,
+                    explanation: "1929-yilda tashkil topgan."
+                },
+                {
+                    question: "Do'mbira qaysi xalqning cholg'u asbobi?",
+                    options: ["Qozoq", "O'zbek", "Qirg'iz", "Turkman"],
+                    correct: 0,
+                    explanation: "Qozoq milliy asbobi."
+                },
+                {
+                    question: "Motsart nechta simfoniya yozgan?",
+                    options: ["41", "50", "30", "35"],
+                    correct: 0,
+                    explanation: "41 simfoniya."
+                },
+                {
+                    question: "O'zbek milliy teatri asoschisi?",
+                    options: ["Mannon Uyg'ur", "Komil Yashin", "Hamza", "Abror Hidoyatov"],
+                    correct: 0,
+                    explanation: "Mannon Uyg'ur - rejissyor."
+                },
+                {
+                    question: "Sidney operasi qayerda joylashgan?",
+                    options: ["Avstraliya", "AQSH", "Angliya", "Kanada"],
+                    correct: 0,
+                    explanation: "Sidney, Avstraliya."
+                },
+                {
+                    question: "Shermat Yormatov kim?",
+                    options: ["Rejissyor", "Aktyor", "Shoir", "Rassom"],
+                    correct: 0,
+                    explanation: "O'zbek kinosining asoschisi."
+                },
+                {
+                    question: "'O'tkan kunlar' filmi rejissyori?",
+                    options: ["Mirza Ulug'bek", "Komil Yormatov", "Shuhrat Abbosov", "Melis Abzalov"],
+                    correct: 0,
+                    explanation: "1969-yil suratga olingan."
+                }
+            ],
+            7: [ // Texnologiya - 15 ta
+                {
+                    question: "WWW (World Wide Web) asoschisi kim?",
+                    options: ["Tim Berners-Li", "Bill Geyts", "Stiv Jobs", "Mark Sukerberg"],
+                    correct: 0,
+                    explanation: "Tim Berners-Li 1989-yilda ixtiro qilgan."
+                },
+                {
+                    question: "Birinchi kompyuter qachon yaratilgan?",
+                    options: ["1941", "1950", "1935", "1945"],
+                    correct: 0,
+                    explanation: "Z3 - birinchi programmalashtiriladigan kompyuter."
+                },
+                {
+                    question: "Intel qachon tashkil topgan?",
+                    options: ["1968", "1970", "1965", "1975"],
+                    correct: 0,
+                    explanation: "18-iyul 1968-yil."
+                },
+                {
+                    question: "Microsoft asoschilari?",
+                    options: ["Bill Geyts, Pol Allen", "Stiv Jobs", "Mark Sukerberg", "Larry Page"],
+                    correct: 0,
+                    explanation: "1975-yil 4-aprel."
+                },
+                {
+                    question: "Apple kompaniyasi qachon tashkil topgan?",
+                    options: ["1976", "1980", "1970", "1985"],
+                    correct: 0,
+                    explanation: "1-aprel 1976-yil."
+                },
+                {
+                    question: "Google qachon tashkil topgan?",
+                    options: ["1998", "1995", "2000", "1990"],
+                    correct: 0,
+                    explanation: "4-sentabr 1998-yil."
+                },
+                {
+                    question: "YouTube qachon tashkil topgan?",
+                    options: ["2005", "2000", "2003", "2008"],
+                    correct: 0,
+                    explanation: "14-fevral 2005-yil."
+                },
+                {
+                    question: "Facebook qachon tashkil topgan?",
+                    options: ["2004", "2005", "2003", "2006"],
+                    correct: 0,
+                    explanation: "4-fevral 2004-yil."
+                },
+                {
+                    question: "Twitter qachon tashkil topgan?",
+                    options: ["2006", "2005", "2007", "2004"],
+                    correct: 0,
+                    explanation: "21-mart 2006-yil."
+                },
+                {
+                    question: "Instagram qachon tashkil topgan?",
+                    options: ["2010", "2012", "2008", "2011"],
+                    correct: 0,
+                    explanation: "6-oktabr 2010-yil."
+                },
+                {
+                    question: "Telegram qachon tashkil topgan?",
+                    options: ["2013", "2012", "2014", "2011"],
+                    correct: 0,
+                    explanation: "14-avgust 2013-yil."
+                },
+                {
+                    question: "Birinchi iPhone qachon chiqgan?",
+                    options: ["2007", "2008", "2006", "2009"],
+                    correct: 0,
+                    explanation: "29-iyun 2007-yil."
+                },
+                {
+                    question: "Android OS qachon chiqgan?",
+                    options: ["2008", "2007", "2009", "2010"],
+                    correct: 0,
+                    explanation: "23-sentabr 2008-yil."
+                },
+                {
+                    question: "Windows 95 qachon chiqgan?",
+                    options: ["1995", "1994", "1996", "1993"],
+                    correct: 0,
+                    explanation: "24-avgust 1995-yil."
+                },
+                {
+                    question: "Birinchi web-sayt qachon yaratilgan?",
+                    options: ["1991", "1990", "1992", "1993"],
+                    correct: 0,
+                    explanation: "6-avgust 1991-yil."
+                }
+            ],
+            8: [ // Tabiat - 15 ta
+                {
+                    question: "Eng katta sutemizuvchi hayvon?",
+                    options: ["Kit", "Fil", "Timsoh", "Gippopotam"],
+                    correct: 0,
+                    explanation: "Moviy kit 150 tonnagacha yetadi."
+                },
+                {
+                    question: "Eng tez yuguradigan qush?",
+                    options: ["Tuyaqush", "Lochin", "Burgut", "Qaldirg'och"],
+                    correct: 0,
+                    explanation: "Tuyaqush 70 km/soat tezlikda yuguradi."
+                },
+                {
+                    question: "Eng uzun umr ko'radigan hayvon?",
+                    options: ["Toshbaqa", "Fil", "Kit", "Timsoh"],
+                    correct: 0,
+                    explanation: "Galapagos toshbaqasi 150 yil yashaydi."
+                },
+                {
+                    question: "Eng katta qush?",
+                    options: ["Tuyaqush", "Pingvin", "Burgut", "Flamingo"],
+                    correct: 0,
+                    explanation: "Tuyaqush 2.7 metr balandlikda."
+                },
+                {
+                    question: "Eng kichik qush?",
+                    options: ["Kolibri", "Chumchuq", "Say", "Bulbul"],
+                    correct: 0,
+                    explanation: "Asalari kolibrisi 5 sm."
+                },
+                {
+                    question: "Eng baland daraxt?",
+                    options: ["Sekvoya", "Eman", "Qarag'ay", "Arch"],
+                    correct: 0,
+                    explanation: "115 metr balandlikda."
+                },
+                {
+                    question: "Eng katta gul?",
+                    options: ["Raffleziya", "Atirgul", "Lola", "Pion"],
+                    correct: 0,
+                    explanation: "Raffleziya 1 metr diametrda."
+                },
+                {
+                    question: "Eng zaharli ilon?",
+                    options: ["Taypan", "Kobra", "Gurza", "Boa"],
+                    correct: 0,
+                    explanation: "Taypan bir chaqishda 100 kishini o'ldira oladi."
+                },
+                {
+                    question: "Eng kuchli hayvon?",
+                    options: ["Qo'ng'iz", "Fil", "Arslon", "Tiger"],
+                    correct: 0,
+                    explanation: "Qo'ng'iz o'z vaznidan 100 marta ko'taradi."
+                },
+                {
+                    question: "Eng uzun hasharot?",
+                    options: ["Choyon", "Qirqoyoq", "Chigirtka", "Ninachi"],
+                    correct: 0,
+                    explanation: "Choyon 20 sm gacha."
+                },
+                {
+                    question: "Eng katta baliq?",
+                    options: ["Akula", "Kit", "Skat", "Tuna"],
+                    correct: 0,
+                    explanation: "Kit akulasi 12 metr."
+                },
+                {
+                    question: "Eng katta maymun?",
+                    options: ["Gorilla", "Shimpanze", "Orangutan", "Gibbon"],
+                    correct: 0,
+                    explanation: "Gorilla 200 kg gacha."
+                },
+                {
+                    question: "Eng uzun bo'yinli hayvon?",
+                    options: ["Jirafa", "Fil", "Tuya", "Arhar"],
+                    correct: 0,
+                    explanation: "Jirafa bo'yni 2 metr."
+                },
+                {
+                    question: "Eng kuchli qush?",
+                    options: ["Burgut", "Lochin", "Boyqush", "Qarchig'ay"],
+                    correct: 0,
+                    explanation: "Burgut o'zidan 4 marta og'ir hayvonni ko'taradi."
+                },
+                {
+                    question: "Eng kichik sutemizuvchi?",
+                    options: ["Ko'rshapalak", "Sichqon", "Kirpi", "Yumronqoziq"],
+                    correct: 0,
+                    explanation: "Ko'rshapalak 2 gramm."
+                }
+            ]
+        };
+
+        // Quiz state
+        let quizState = {
+            currentQuestion: 0,
+            score: 0,
+            selectedOption: null,
+            answers: [],
+            feedback: null,
+            isAnswered: false,
+            timeLeft: 30,
+            timerInterval: null,
+            showExplanation: false,
+            bookmarked: false,
+            notes: ''
+        };
+
+        // Routing
+        function render() {
+            if (!currentUser) {
+                if (currentView === 'login') {
+                    renderLogin();
+                } else {
+                    renderRegister();
+                }
+                return;
+            }
+
+            if (currentView === 'categories') {
+                renderCategories();
+            } else if (currentView === 'quiz') {
+                renderQuiz();
+            } else if (currentView === 'result') {
+                renderResult();
+            } else if (currentView === 'profile') {
+                renderProfile();
+            } else {
+                currentView = 'categories';
+                renderCategories();
+            }
+        }
+
+        // Register sahifasi
+        function renderRegister() {
+            app.innerHTML = `
+                <div class="header">
+                    <h1>🎯 QUIZMASTER PRO</h1>
+                    <p>8 kategoriya | 120+ savol | 3 qiyinchilik darajasi</p>
+                </div>
+                <div class="content">
+                    ${alertMessage ? `<div class="alert alert-${alertType}">${alertMessage}</div>` : ''}
+                    
+                    <div style="text-align: center; margin-bottom: 40px;">
+                        <div style="font-size: 5em; animation: bounce 2s infinite;">🚀</div>
+                        <h2 style="color: #667eea; font-size: 2.5em;">Ro'yxatdan o'tish</h2>
+                        <p style="color: #666;">Va bilimlar olamiga sayohat qiling!</p>
+                    </div>
+
+                    <form onsubmit="handleRegister(event)">
+                        <div class="form-group">
+                            <label>👤 Ismingiz</label>
+                            <input type="text" id="register-name" placeholder="Masalan: Aziz" required>
+                        </div>
+                        <div class="form-group">
+                            <label>📧 Email</label>
+                            <input type="email" id="register-email" placeholder="example@mail.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label>🔑 Parol</label>
+                            <input type="password" id="register-password" placeholder="********" required>
+                        </div>
+                        <div class="form-group">
+                            <label>🔒 Parolni takrorlang</label>
+                            <input type="password" id="register-confirm" placeholder="********" required>
+                        </div>
+                        <button type="submit" class="btn">
+                            <i class="fas fa-user-plus"></i> Ro'yxatdan o'tish
+                        </button>
+                    </form>
+
+                    <div style="text-align: center; margin-top: 30px;">
+                        <p style="font-size: 1.1em;">
+                            Akkauntingiz bormi? 
+                            <button onclick="showLogin()" style="background: none; border: none; color: #667eea; cursor: pointer; font-weight: 700; font-size: 1.2em; text-decoration: underline;">
+                                <i class="fas fa-sign-in-alt"></i> Kirish
+                            </button>
+                        </p>
+                    </div>
+
+                    <div style="display: flex; justify-content: center; gap: 20px; margin-top: 40px;">
+                        <div data-tooltip="8 ta qiziqarli kategoriya"><i class="fas fa-layer-group" style="color: #667eea; font-size: 2em;"></i></div>
+                        <div data-tooltip="120 dan ortiq savol"><i class="fas fa-question-circle" style="color: #764ba2; font-size: 2em;"></i></div>
+                        <div data-tooltip="3 xil qiyinchilik"><i class="fas fa-chart-line" style="color: #ff6b6b; font-size: 2em;"></i></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Login sahifasi
+        function renderLogin() {
+            app.innerHTML = `
+                <div class="header">
+                    <h1>🎯 QUIZMASTER PRO</h1>
+                    <p>8 kategoriya | 120+ savol | 3 qiyinchilik darajasi</p>
+                </div>
+                <div class="content">
+                    ${alertMessage ? `<div class="alert alert-${alertType}">${alertMessage}</div>` : ''}
+                    
+                    <div style="text-align: center; margin-bottom: 40px;">
+                        <div style="font-size: 5em; animation: bounce 2s infinite;">🔐</div>
+                        <h2 style="color: #667eea; font-size: 2.5em;">Tizimga kirish</h2>
+                        <p style="color: #666;">Xush kelibsiz! Davom eting</p>
+                    </div>
+
+                    <form onsubmit="handleLogin(event)">
+                        <div class="form-group">
+                            <label>📧 Email</label>
+                            <input type="email" id="login-email" placeholder="example@mail.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label>🔑 Parol</label>
+                            <input type="password" id="login-password" placeholder="********" required>
+                        </div>
+                        <button type="submit" class="btn">
+                            <i class="fas fa-sign-in-alt"></i> Kirish
+                        </button>
+                    </form>
+
+                    <p style="text-align: center; margin-top: 30px; font-size: 1.1em;">
+                        Hisobingiz yo'qmi? 
+                        <button onclick="showRegister()" style="background: none; border: none; color: #667eea; cursor: pointer; font-weight: 700; font-size: 1.2em; text-decoration: underline;">
+                            <i class="fas fa-user-plus"></i> Ro'yxatdan o'tish
+                        </button>
+                    </p>
+                </div>
+            `;
+        }
+
+        // Kategoriyalar sahifasi
+        function renderCategories() {
+            const filteredCategories = categories.filter(cat => 
+                cat.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                cat.description.toLowerCase().includes(searchQuery.toLowerCase())
+            );
+
+            app.innerHTML = `
+                <div class="header">
+                    <h1>🎯 QUIZMASTER PRO</h1>
+                    <p>${currentUser.name}, kategoriyani tanlang</p>
+                </div>
+                <div class="content">
+                    <div class="user-profile">
+                        <div class="avatar">${currentUser.name.charAt(0).toUpperCase()}</div>
+                        <div class="user-details">
+                            <div class="user-name">${currentUser.name}</div>
+                            <div class="user-email">${currentUser.email}</div>
+                            <div style="display: flex; gap: 10px; margin-top: 5px;">
+                                <span style="background: #667eea; color: white; padding: 3px 10px; border-radius: 15px; font-size: 0.8em;">
+                                    <i class="fas fa-trophy"></i> Ball: ${currentUser.score || 0}
+                                </span>
+                                <span style="background: #764ba2; color: white; padding: 3px 10px; border-radius: 15px; font-size: 0.8em;">
+                                    <i class="fas fa-gamepad"></i> O'yinlar: ${currentUser.gamesPlayed || 0}
+                                </span>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button onclick="showProfile()" class="logout-btn" data-tooltip="Profil">
+                                <i class="fas fa-user"></i>
+                            </button>
+                            <button onclick="logout()" class="logout-btn" data-tooltip="Chiqish">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="search-container">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" class="search-input" placeholder="Kategoriya qidirish..." 
+                               value="${searchQuery}" oninput="searchCategories(this.value)">
+                    </div>
+
+                    <h2 class="welcome-text">
+                        <i class="fas fa-compass" style="color: #667eea;"></i> 
+                        Qaysi sohada bilimingizni sinab ko'rasiz?
+                    </h2>
+                    
+                    ${filteredCategories.length === 0 ? `
+                        <div style="text-align: center; padding: 50px;">
+                            <i class="fas fa-search" style="font-size: 5em; color: #ccc;"></i>
+                            <p style="font-size: 1.5em; color: #666;">Hech narsa topilmadi</p>
+                        </div>
+                    ` : `
+                        <div class="categories-grid">
+                            ${filteredCategories.map(cat => `
+                                <div class="category-card" onclick="selectCategory(${cat.id})" style="border-color: ${cat.color};">
+                                    <div class="category-icon">${cat.icon}</div>
+                                    <div class="category-title">${cat.name}</div>
+                                    <div class="category-count">${cat.questions} ta savol</div>
+                                    <p style="margin-top: 15px; color: #666;">${cat.description}</p>
+                                    <div style="margin-top: 20px;">
+                                        <span style="background: ${cat.color}20; color: ${cat.color}; padding: 5px 15px; border-radius: 20px;">
+                                            <i class="fas fa-star"></i> Qiyinchilik: ${getDifficulty(cat.id)}
+                                        </span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+
+                    ${isLoading ? '<div class="loader"></div>' : ''}
+                </div>
+            `;
+        }
+
+        // Viktorina sahifasi
+        function renderQuiz() {
+            const category = categories.find(c => c.id === selectedCategory);
+            const categoryQuestions = questions[selectedCategory];
+            const currentQ = categoryQuestions[quizState.currentQuestion];
+            
+            if (!currentQ) {
+                showResults();
+                return;
+            }
+
+            const progress = `${quizState.currentQuestion + 1}/${categoryQuestions.length}`;
+            const progressPercent = ((quizState.currentQuestion) / categoryQuestions.length) * 100;
+
+            app.innerHTML = `
+                <div class="header" style="background: linear-gradient(135deg, ${category.color} 0%, #764ba2 100%);">
+                    <h1>${category.icon} ${category.name}</h1>
+                    <p>${currentUser.name}, bilimingizni sinab ko'ring</p>
+                </div>
+                <div class="content">
+                    <div class="user-profile">
+                        <div class="avatar">${currentUser.name.charAt(0).toUpperCase()}</div>
+                        <div class="user-details">
+                            <div class="user-name">${currentUser.name}</div>
+                            <div class="user-email">${currentUser.email}</div>
+                        </div>
+                        <button onclick="backToCategories()" class="logout-btn">
+                            <i class="fas fa-arrow-left"></i> Kategoriyalar
+                        </button>
+                    </div>
+
+                    <!-- Progress bar -->
+                    <div style="width: 100%; height: 10px; background: #e0e0e0; border-radius: 5px; margin: 20px 0;">
+                        <div style="width: ${progressPercent}%; height: 100%; background: linear-gradient(90deg, ${category.color}, #764ba2); border-radius: 5px; transition: width 0.3s;"></div>
+                    </div>
+
+                    <div class="quiz-header">
+                        <div class="category-badge" style="background: linear-gradient(45deg, ${category.color}, #764ba2);">
+                            <i class="fas ${getCategoryIcon(category.id)}"></i> ${category.name}
+                        </div>
+                        <div class="progress-info">
+                            <span class="question-counter">
+                                <i class="far fa-clock"></i> ${quizState.timeLeft}s
+                            </span>
+                            <span class="question-counter">
+                                <i class="fas fa-question"></i> ${progress}
+                            </span>
+                            <span class="score-badge" style="background: linear-gradient(45deg, ${category.color}, #764ba2);">
+                                <i class="fas fa-star"></i> ${quizState.score}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="question-text">
+                        ${currentQ.question}
+                    </div>
+
+                    <div class="options-grid">
+                        ${currentQ.options.map((option, index) => `
+                            <div class="option-item ${quizState.selectedOption === index && !quizState.isAnswered ? 'selected' : ''} 
+                                      ${quizState.isAnswered && index === currentQ.correct ? 'correct' : ''}
+                                      ${quizState.isAnswered && quizState.selectedOption === index && index !== currentQ.correct ? 'wrong' : ''}
+                                      ${quizState.isAnswered ? 'disabled' : ''}"
+                                 onclick="selectOption(${index})">
+                                <span class="option-prefix">${String.fromCharCode(65 + index)}</span>
+                                ${option}
+                                ${index === currentQ.correct && quizState.showExplanation ? '<i class="fas fa-check-circle" style="margin-left: auto;"></i>' : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    ${quizState.feedback ? `
+                        <div class="feedback-message ${quizState.feedback.type}">
+                            <i class="fas ${quizState.feedback.type === 'feedback-correct' ? 'fa-check-circle' : 'fa-times-circle'}"></i>
+                            ${quizState.feedback.message}
+                            ${quizState.showExplanation ? `
+                                <div style="margin-top: 15px; padding: 15px; background: rgba(255,255,255,0.3); border-radius: 15px; font-size: 0.9em;">
+                                    <i class="fas fa-lightbulb"></i> ${currentQ.explanation}
+                                </div>
+                            ` : ''}
+                        </div>
+                    ` : ''}
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+                        <button class="btn btn-secondary" onclick="bookmarkQuestion()" style="${quizState.bookmarked ? 'background: #ffd700; color: #333;' : ''}">
+                            <i class="fas ${quizState.bookmarked ? 'fa-bookmark' : 'fa-bookmark-o'}"></i> 
+                            ${quizState.bookmarked ? 'Saqlangan' : 'Saqlash'}
+                        </button>
+                        
+                        <button class="btn" onclick="nextQuestion()" ${!quizState.isAnswered ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+                            ${quizState.currentQuestion === categoryQuestions.length - 1 ? 
+                              '<i class="fas fa-flag-checkered"></i> Natijani ko\'rish' : 
+                              '<i class="fas fa-arrow-right"></i> Keyingi savol'}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Timer
+            if (!quizState.isAnswered && !quizState.timerInterval) {
+                startTimer();
+            }
+        }
+
+        // Natija sahifasi
+        function renderResult() {
+            const category = categories.find(c => c.id === selectedCategory);
+            const totalQuestions = questions[selectedCategory].length;
+            const percentage = Math.round((quizState.score / totalQuestions) * 100);
+            
+            let message = '';
+            let icon = '';
+            
+            if (percentage >= 90) {
+                message = "Ajoyib! Siz bu sohada ekspertsiz!";
+                icon = "🏆";
+            } else if (percentage >= 70) {
+                message = "Yaxshi natija! Bilimingiz zo'r!";
+                icon = "🎯";
+            } else if (percentage >= 50) {
+                message = "Qoniqarli! Yana biroz o'qishingiz kerak!";
+                icon = "📖";
+            } else {
+                message = "Keyingi safar albatta yaxshiroq bo'ladi!";
+                icon = "🌈";
+            }
+
+            // Yangi rekord
+            if (percentage > (currentUser.bestScore || 0)) {
+                currentUser.bestScore = percentage;
+                currentUser.score = (currentUser.score || 0) + quizState.score;
+                currentUser.gamesPlayed = (currentUser.gamesPlayed || 0) + 1;
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                // Users array yangilash
+                const userIndex = users.findIndex(u => u.id === currentUser.id);
+                if (userIndex !== -1) {
+                    users[userIndex] = currentUser;
+                    localStorage.setItem('users', JSON.stringify(users));
+                }
+            }
+
+            app.innerHTML = `
+                <div class="header" style="background: linear-gradient(135deg, ${category.color} 0%, #764ba2 100%);">
+                    <h1>${category.icon} ${category.name}</h1>
+                    <p>${currentUser.name}, sizning natijangiz</p>
+                </div>
+                <div class="content">
+                    <div class="user-profile">
+                        <div class="avatar">${currentUser.name.charAt(0).toUpperCase()}</div>
+                        <div class="user-details">
+                            <div class="user-name">${currentUser.name}</div>
+                            <div class="user-email">${currentUser.email}</div>
+                        </div>
+                        <button onclick="backToCategories()" class="logout-btn">
+                            <i class="fas fa-arrow-left"></i> Kategoriyalar
+                        </button>
+                    </div>
+
+                    <div class="result-container">
+                        <div class="result-title">${icon} Viktorina yakunlandi!</div>
+                        
+                        <div style="position: relative; width: 200px; height: 200px; margin: 0 auto;">
+                            <svg viewBox="0 0 36 36" style="width: 100%; height: 100%;">
+                                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                      fill="none" stroke="#e0e0e0" stroke-width="3"/>
+                                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                      fill="none" stroke="url(#gradient)" stroke-width="3" 
+                                      stroke-dasharray="${percentage}, 100"/>
+                                <defs>
+                                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="${category.color}"/>
+                                        <stop offset="100%" stop-color="#764ba2"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                                <span style="font-size: 3em; font-weight: 800; color: ${category.color};">${percentage}%</span>
+                            </div>
+                        </div>
+
+                        <div class="result-score">${quizState.score}/${totalQuestions}</div>
+                        
+                        <div class="result-message">
+                            <i class="fas fa-quote-right" style="color: ${category.color};"></i>
+                            ${message}
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin: 30px 0;">
+                            <div style="background: linear-gradient(135deg, #d4edda, #c3e6cb); padding: 20px; border-radius: 20px;">
+                                <i class="fas fa-check-circle" style="color: #28a745; font-size: 2em;"></i>
+                                <h3 style="color: #155724;">${quizState.score}</h3>
+                                <p>To'g'ri</p>
+                            </div>
+                            <div style="background: linear-gradient(135deg, #f8d7da, #f5c6cb); padding: 20px; border-radius: 20px;">
+                                <i class="fas fa-times-circle" style="color: #dc3545; font-size: 2em;"></i>
+                                <h3 style="color: #721c24;">${totalQuestions - quizState.score}</h3>
+                                <p>Xato</p>
+                            </div>
+                            <div style="background: linear-gradient(135deg, #fff3cd, #ffeeba); padding: 20px; border-radius: 20px;">
+                                <i class="fas fa-star" style="color: #ffc107; font-size: 2em;"></i>
+                                <h3 style="color: #856404;">${percentage}%</h3>
+                                <p>Aniqlik</p>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <button class="btn btn-secondary" onclick="resetQuiz()">
+                                <i class="fas fa-redo-alt"></i> Qayta boshlash
+                            </button>
+                            <button class="btn" onclick="shareResult()" style="background: linear-gradient(45deg, #25D366, #128C7E);">
+                                <i class="fab fa-whatsapp"></i> Ulashish
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Profil sahifasi
+        function renderProfile() {
+            app.innerHTML = `
+                <div class="header">
+                    <h1>👤 Profil</h1>
+                    <p>${currentUser.name}, shaxsiy ma'lumotlaringiz</p>
+                </div>
+                <div class="content">
+                    <div class="user-profile">
+                        <div class="avatar">${currentUser.name.charAt(0).toUpperCase()}</div>
+                        <div class="user-details">
+                            <div class="user-name">${currentUser.name}</div>
+                            <div class="user-email">${currentUser.email}</div>
+                        </div>
+                        <button onclick="backToCategories()" class="logout-btn">
+                            <i class="fas fa-arrow-left"></i> Orqaga
+                        </button>
+                    </div>
+
+                    <div style="text-align: center; padding: 40px;">
+                        <img src="https://ui-avatars.com/api/?name=${currentUser.name}&size=200&background=667eea&color=fff&bold=true" 
+                             style="width: 150px; height: 150px; border-radius: 50%; border: 5px solid #667eea; margin-bottom: 20px;">
+                        
+                        <h2>${currentUser.name}</h2>
+                        <p style="color: #666;">${currentUser.email}</p>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 40px 0;">
+                            <div>
+                                <h3 style="color: #667eea; font-size: 2em;">${currentUser.gamesPlayed || 0}</h3>
+                                <p>O'yinlar</p>
+                            </div>
+                            <div>
+                                <h3 style="color: #667eea; font-size: 2em;">${currentUser.score || 0}</h3>
+                                <p>Umumiy ball</p>
+                            </div>
+                            <div>
+                                <h3 style="color: #667eea; font-size: 2em;">${currentUser.bestScore || 0}%</h3>
+                                <p>Eng yaxshi</p>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-secondary" onclick="editProfile()">
+                            <i class="fas fa-edit"></i> Profilni tahrirlash
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Funksiyalar
+        function startTimer() {
+            if (quizState.timerInterval) {
+                clearInterval(quizState.timerInterval);
+            }
+            
+            quizState.timeLeft = 30;
+            quizState.timerInterval = setInterval(() => {
+                quizState.timeLeft--;
+                
+                if (quizState.timeLeft <= 0 && !quizState.isAnswered) {
+                    clearInterval(quizState.timerInterval);
+                    quizState.timerInterval = null;
+                    
+                    // Vaqt tugadi - avtomatik xato deb hisoblaymiz
+                    const categoryQuestions = questions[selectedCategory];
+                    const currentQ = categoryQuestions[quizState.currentQuestion];
+                    
+                    quizState.isAnswered = true;
+                    quizState.feedback = {
+                        type: 'feedback-wrong',
+                        message: `⏰ Vaqt tugadi! To'g'ri javob: ${currentQ.options[currentQ.correct]}`
+                    };
+                    quizState.showExplanation = true;
+                    
+                    renderQuiz();
+                } else {
+                    renderQuiz();
+                }
+            }, 1000);
+        }
+
+        window.handleRegister = function(event) {
+            event.preventDefault();
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const confirm = document.getElementById('register-confirm').value;
+
+            if (password !== confirm) {
+                alertMessage = 'Parollar mos kelmadi!';
+                alertType = 'error';
+                renderRegister();
+                return;
+            }
+
+            if (users.find(u => u.email === email)) {
+                alertMessage = 'Bu email bilan ro\'yxatdan o\'tilgan!';
+                alertType = 'error';
+                renderRegister();
+                return;
+            }
+
+            const newUser = {
+                id: Date.now(),
+                name,
+                email,
+                password,
+                score: 0,
+                gamesPlayed: 0,
+                bestScore: 0,
+                joinDate: new Date().toLocaleDateString()
+            };
+
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+
+            currentUser = newUser;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+            alertMessage = `Xush kelibsiz, ${name}!`;
+            alertType = 'success';
+            currentView = 'categories';
+            render();
+        }
+
+        window.handleLogin = function(event) {
+            event.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                alertMessage = `Xush kelibsiz, ${user.name}!`;
+                alertType = 'success';
+                currentView = 'categories';
+                render();
+            } else {
+                alertMessage = 'Email yoki parol noto\'g\'ri!';
+                alertType = 'error';
+                renderLogin();
+            }
+        }
+
+        window.showRegister = function() {
+            currentView = 'register';
+            alertMessage = null;
+            render();
+        }
+
+        window.showLogin = function() {
+            currentView = 'login';
+            alertMessage = null;
+            render();
+        }
+
+        window.logout = function() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            currentView = 'register';
+            alertMessage = 'Tizimdan chiqildi';
+            alertType = 'info';
+            render();
+        }
+
+        window.showProfile = function() {
+            currentView = 'profile';
+            render();
+        }
+
+        window.selectCategory = function(categoryId) {
+            selectedCategory = categoryId;
+            resetQuiz();
+            currentView = 'quiz';
+            render();
+        }
+
+        window.backToCategories = function() {
+            if (quizState.timerInterval) {
+                clearInterval(quizState.timerInterval);
+                quizState.timerInterval = null;
+            }
+            currentView = 'categories';
+            render();
+        }
+
+        window.searchCategories = function(query) {
+            searchQuery = query;
+            renderCategories();
+        }
+
+        window.selectOption = function(index) {
+            if (quizState.isAnswered) return;
+            
+            if (quizState.timerInterval) {
+                clearInterval(quizState.timerInterval);
+                quizState.timerInterval = null;
+            }
+            
+            quizState.selectedOption = index;
+            
+            const categoryQuestions = questions[selectedCategory];
+            const currentQ = categoryQuestions[quizState.currentQuestion];
+            
+            const isCorrect = index === currentQ.correct;
+            
+            quizState.isAnswered = true;
+            quizState.showExplanation = true;
+            
+            if (isCorrect) {
+                quizState.score++;
+                quizState.feedback = {
+                    type: 'feedback-correct',
+                    message: '✅ To\'g\'ri javob! Tabriklaymiz!'
+                };
+                
+                // Confetti animatsiyasi
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 100,
+                        spread: 70,
+                        origin: { y: 0.6 }
+                    });
+                }
+            } else {
+                quizState.feedback = {
+                    type: 'feedback-wrong',
+                    message: `❌ Xato javob. To'g'ri javob: ${currentQ.options[currentQ.correct]}`
+                };
+            }
+            
+            renderQuiz();
+        }
+
+        window.nextQuestion = function() {
+            if (!quizState.isAnswered) return;
+            
+            const categoryQuestions = questions[selectedCategory];
+            
+            if (quizState.currentQuestion < categoryQuestions.length - 1) {
+                quizState.currentQuestion++;
+                quizState.selectedOption = null;
+                quizState.feedback = null;
+                quizState.isAnswered = false;
+                quizState.showExplanation = false;
+                quizState.bookmarked = false;
+                quizState.timeLeft = 30;
+                
+                if (quizState.timerInterval) {
+                    clearInterval(quizState.timerInterval);
+                    quizState.timerInterval = null;
+                }
+                
+                renderQuiz();
+            } else {
+                showResults();
+            }
+        }
+
+        window.bookmarkQuestion = function() {
+            quizState.bookmarked = !quizState.bookmarked;
+            renderQuiz();
+            
+            if (quizState.bookmarked) {
+                showNotification('Savol saqlandi! 📌', 'success');
+            }
+        }
+
+        window.shareResult = function() {
+            const category = categories.find(c => c.id === selectedCategory);
+            const text = `Men QuizMaster Pro'da ${category.name} kategoriyasida ${quizState.score}/${questions[selectedCategory].length} ball to'pladim! Siz ham sinab ko'ring! 🎯`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        window.editProfile = function() {
+            alert('Profilni tahrirlash tez kunda qo\'shiladi! 🔜');
+        }
+
+        function showNotification(message, type) {
+            alertMessage = message;
+            alertType = type;
+            render();
+            setTimeout(() => {
+                alertMessage = null;
+                render();
+            }, 3000);
+        }
+
+        function showResults() {
+            if (quizState.timerInterval) {
+                clearInterval(quizState.timerInterval);
+                quizState.timerInterval = null;
+            }
+            currentView = 'result';
+            render();
+        }
+
+        function resetQuiz() {
+            if (quizState.timerInterval) {
+                clearInterval(quizState.timerInterval);
+                quizState.timerInterval = null;
+            }
+            
+            quizState = {
+                currentQuestion: 0,
+                score: 0,
+                selectedOption: null,
+                answers: [],
+                feedback: null,
+                isAnswered: false,
+                timeLeft: 30,
+                timerInterval: null,
+                showExplanation: false,
+                bookmarked: false,
+                notes: ''
+            };
+            
+            if (currentView === 'quiz') {
+                renderQuiz();
+            }
+        }
+
+        window.resetQuiz = resetQuiz;
+
+        function getDifficulty(categoryId) {
+            const difficulties = ['Oson', "O'rtacha", 'Qiyin', 'Mutaxassis'];
+            return difficulties[categoryId % 4];
+        }
+
+        function getCategoryIcon(categoryId) {
+            const icons = ['fa-landmark', 'fa-globe', 'fa-flask', 'fa-book', 'fa-futbol', 'fa-palette', 'fa-laptop', 'fa-tree'];
+            return icons[categoryId - 1];
+        }
+
+        // Boshlash
+        createParticles();
+        render();
+    </script>
+</body>
+</html>
